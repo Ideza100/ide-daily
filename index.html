@@ -64,7 +64,7 @@ svg.ic.wx{width:52px;height:52px;margin:0;color:var(--sun);stroke-width:1.6}
 <style>body{margin:0}</style>
 </head>
 <body>
-<header><h1><span>akhdan</span><span>ide daily</span><span class="y">2026</span></h1><nav id="nav" role="tablist"></nav><div class="mute" id="status">Memuat data…</div></header>
+<header><h1><span>akhdan</span><span>ide daily</span><span class="y">2026</span></h1><nav id="nav" role="tablist"></nav><button id="login" type="button">Masuk dengan Google</button><div class="mute" id="status">Memuat data…</div></header>
 <main id="main"></main>
 <script>
 const $=s=>document.querySelector(s);
@@ -164,5 +164,53 @@ const refresh=()=>getWeather(data.cuaca.find(r=>r.id==='now')?.kota||'Jakarta');
 refresh();setInterval(refresh,18e5);
 </script>
 
+<script type="module">
+import {initializeApp} from "https://www.gstatic.com/firebasejs/12.0.0/firebase-app.js";
+import {getAuth,GoogleAuthProvider,signInWithPopup,signOut,onAuthStateChanged} from "https://www.gstatic.com/firebasejs/12.0.0/firebase-auth.js";
+import {getFirestore,collection,doc,setDoc,deleteDoc,onSnapshot} from "https://www.gstatic.com/firebasejs/12.0.0/firebase-firestore.js";
+
+const app=initializeApp({apiKey:"AIzaSyB0qn81tZo-ehZM6roNR8fFLM2p7-I_mJY",authDomain:"mwbelajar.firebaseapp.com",projectId:"mwbelajar",storageBucket:"mwbelajar.firebasestorage.app",messagingSenderId:"419317240979",appId:"1:419317240979:web:07b0a514f32ea66a872966"});
+const auth=getAuth(app),fs=getFirestore(app),btn=document.getElementById('login');
+const info=t=>document.getElementById('status').textContent=t;
+const readLocal=()=>{try{return JSON.parse(localStorage.getItem('aid'))||{}}catch{return {}}};
+const fill=src=>COLS.forEach(c=>data[c]=Array.isArray(src[c])?src[c]:[]);
+let stop=null;
+
+btn.onclick=async()=>{
+  if(auth.currentUser)return signOut(auth);
+  try{await signInWithPopup(auth,new GoogleAuthProvider())}
+  catch(e){info('Login gagal: '+(e.code||e.message))}
+};
+
+onAuthStateChanged(auth,user=>{
+  stop?.();stop=null;
+  if(!user){
+    const was=db;db=null;btn.textContent='Masuk dengan Google';
+    if(was){fill(readLocal());render()}
+    info('Data tersimpan di browser ini');return;
+  }
+  btn.textContent='Keluar';info('Menyinkronkan…');
+  const col=collection(fs,'users',user.uid,'aid');
+  const ref=path=>{const[c,id]=path.split('/');return doc(col,c+'_'+id)};
+  db={doc:path=>({set:body=>setDoc(ref(path),{...body,c:path.split('/')[0]}),delete:()=>deleteDoc(ref(path))})};
+  fill({});render();
+  let moved=false;
+  stop=onSnapshot(col,{includeMetadataChanges:true},snap=>{
+    const next={};
+    snap.docs.forEach(d=>{const{c,...row}=d.data();(next[c]??=[]).push({...row,id:d.id.slice(c.length+1)})});
+    fill(next);render();
+    if(snap.metadata.fromCache)return;
+    info('Tersinkron · '+user.email);
+    if(!moved){moved=true;upload()}
+  },e=>info('Gagal memuat data: '+e.code));
+
+  // Pindahkan data yang dibuat sebelum login ke akun ini
+  async function upload(){
+    const old=readLocal(),jobs=[];
+    COLS.filter(c=>c!=='cuaca').forEach(c=>(old[c]||[]).forEach(({id,...body})=>jobs.push(db.doc(c+'/'+id).set(body))));
+    try{await Promise.all(jobs);localStorage.removeItem('aid')}catch{info('Data lama belum terkirim. Muat ulang halaman.')}
+  }
+});
+</script>
 </body>
 </html>
