@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Akhdan Ide Daily</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sometype+Mono:wght@400;500;700&family=Figtree:wght@400;500;700&display=swap">
+<style>
+/* Layout: baris atas jam/cuaca, lalu tiga kolom widget; satu kolom di HP */
+:root{--bg:#05070d;--card:rgba(6,9,18,.66);--field:rgba(0,0,0,.38);--ink:#fff;--mute:#bcc6dc;--line:rgba(255,255,255,.16);--accent:#15a9fb;--pink:#f35cfa;--on:#03111f;--sun:#f787fc;--bad:#ff9aa8;color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);min-height:100vh;font:14px/1.5 Figtree,system-ui,sans-serif;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:20px 40px}
+body::after{content:"";position:fixed;inset:0;z-index:-1;background:radial-gradient(45% 32% at 17% 40%,#f35cfa 0%,rgba(243,92,250,.55) 45%,transparent 100%),radial-gradient(110% 62% at 45% 100%,#15a9fb 0%,#15a9fb 48%,rgba(21,169,251,0) 100%),radial-gradient(60% 55% at 0% 0%,#126a9c 0%,transparent 100%),radial-gradient(45% 40% at 100% 45%,#4a1c4e 0%,transparent 100%),var(--bg)}
+body::before{content:"";position:fixed;inset:0;z-index:20;pointer-events:none;opacity:.22;mix-blend-mode:overlay;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+header,main{max-width:1200px;margin:0 auto}
+header{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between;margin-bottom:12px}
+h1{font:700 clamp(34px,6vw,54px)/.95 "Sometype Mono",ui-monospace,monospace;letter-spacing:-.04em;margin:0}
+h1 span{display:block}
+h1 .y{font-weight:400}
+h2{font:600 11px "Sometype Mono",ui-monospace,monospace;letter-spacing:.09em;text-transform:uppercase;color:var(--mute);margin:0 0 10px}
+nav{display:flex;flex-wrap:wrap;gap:4px}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;border:1px solid var(--line);background:var(--card);border-radius:999px;padding:5px 12px}
+button.p,nav button[aria-selected="true"]{background:var(--accent);border-color:var(--accent);color:var(--on);font-weight:700}
+input{background:var(--field);border:1px solid var(--line);border-radius:10px;padding:7px 10px;min-width:0;flex:1 1 130px}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.mute{color:var(--mute);font-size:12.5px}
+.dash{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;align-items:start}
+.col{display:flex;flex-direction:column;gap:12px;min-width:0}
+@media (max-width:940px){.dash{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:640px){.dash{grid-template-columns:minmax(0,1fr)}}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:12px;align-items:start}
+section{backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;min-width:0}
+.clock{background:linear-gradient(135deg,rgba(243,92,250,.34),rgba(21,169,251,.3)),var(--card)}
+#time{font:700 clamp(40px,5vw,54px)/1.05 "Sometype Mono",ui-monospace,monospace;font-variant-numeric:tabular-nums}
+#time small{font-size:.35em;color:var(--mute);margin-left:4px}
+.big{font:600 28px "Sometype Mono",ui-monospace,monospace;font-variant-numeric:tabular-nums}
+.temp{font:700 46px/1 "Sometype Mono",ui-monospace,monospace;color:var(--sun)}
+.row{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center}
+.fc{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-block:10px;text-align:center}
+.fc>div{border:1px solid var(--line);border-radius:10px;padding:6px}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:2px;text-align:center;font-variant-numeric:tabular-nums}
+.cal button{border:0;background:none;border-radius:8px;padding:5px 0;position:relative}
+.cal .now{background:var(--accent);color:var(--on);font-weight:700}
+.cal .sel{box-shadow:inset 0 0 0 1px var(--accent)}
+.cal .has::after{content:"";position:absolute;left:calc(50% - 2px);bottom:2px;width:4px;height:4px;border-radius:50%;background:var(--sun)}
+.cal b{color:var(--mute);font-size:11px}
+form{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:8px}
+ul{list-style:none;margin:0;padding:0}
+li{display:flex;gap:10px;align-items:center;border-top:1px solid var(--line);padding:8px 0}
+li:first-child{border-top:0}
+li>div{flex:1;min-width:0;overflow-wrap:anywhere}
+li.done .t{text-decoration:line-through;color:var(--mute)}
+li button{padding:2px 9px;font-size:12px}
+input[type=checkbox]{flex:0 0 auto;width:17px;height:17px;accent-color:var(--accent)}
+.late{color:var(--bad);font-weight:700}
+a{color:var(--accent)}
+svg{width:100%;height:80px;display:block}
+svg.ic{width:16px;height:16px;display:inline-block;vertical-align:-3px;margin-right:6px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+h2 svg.ic{color:var(--accent)}
+svg.ic.wx{width:52px;height:52px;margin:0;color:var(--sun);stroke-width:1.6}
+.fc svg.ic{width:22px;height:22px;margin:2px 0;color:var(--accent)}
+</style>
+<style>body{margin:0}</style>
+</head>
+<body>
+<header><h1><span>akhdan</span><span>ide daily</span><span class="y">2026</span></h1><nav id="nav" role="tablist"></nav><div class="mute" id="status">Memuat data…</div></header>
+<main id="main"></main>
+<script>
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const iso=d=>new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10);
+const today=()=>iso(new Date());
+const rp=n=>'Rp'+Number(n||0).toLocaleString('id-ID');
+const P={grid:'M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z',book:'M5 4h14v16H7a2 2 0 0 1-2-2zM5 18a2 2 0 0 1 2-2h12M9 8h6',monitor:'M3 5h18v12H3zM8 21h8M12 17v4',lang:'M4 5h16v11H10l-5 4v-4H4zM8 9h8M8 12h5',play:'M3 5h18v14H3zM10 9l5 3-5 3z',check:'M9 6h11M9 12h11M9 18h11M4 6l1 1 2-2M4 12l1 1 2-2M4 18l1 1 2-2',wallet:'M4 7h16v12H4zM4 7l12-3v3M15 13h2',link:'M10 14l4-4M9 8l2-2a4 4 0 0 1 6 6l-2 2M15 16l-2 2a4 4 0 0 1-6-6l2-2',chart:'M4 4v16h16M8 16v-4M12 16V8M16 16v-6',sun:'M12 8a4 4 0 1 0 0 8a4 4 0 0 0 0-8M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5L19 19M19 5l-1.5 1.5M6.5 17.5L5 19',cloud:'M7 18h10a4 4 0 0 0 0-8a6 6 0 0 0-11.5 1.5A3.3 3.3 0 0 0 7 18',rain:'M7 15h10a4 4 0 0 0 0-8a6 6 0 0 0-11.500 1.5A3.3 3.3 0 0 0 7 15M8 18l-1 3M13 18l-1 3M18 18l-1 3',storm:'M7 15h10a4 4 0 0 0 0-8a6 6 0 0 0-11.500 1.5A3.3 3.3 0 0 0 7 15M13 14l-3 4h4l-3 4'};
+const ic=(n,c='')=>`<svg class="ic ${c}" viewBox="0 0 24 24" aria-hidden="true"><path d="${P[n]}"/></svg>`;
+const wx=(k,c='')=>{const t=String(k).toLowerCase();return ic(/petir|badai/.test(t)?'storm':/hujan|gerimis/.test(t)?'rain':/awan|mendung|kabut/.test(t)?'cloud':'sun',c)};
+const ICONS={hari:'grid',sekolah:'book',pusat:'monitor',inggris:'lang',tonton:'play'};
+const COLS=['tugas','proyek','uang','stat','kata','tonton','cuaca'];
+const data=Object.fromEntries(COLS.map(c=>[c,[]]));
+let db=null,ai=null,tab='hari',reveal=false,quiz=0,month=new Date(),picked=today(),wBusy=false,wErr='';
+const TABS={hari:'Dasbor',sekolah:'Sekolah',pusat:'Pusat & monitor',inggris:'B. Inggris',tonton:'Tontonan'};
+const F=(col,fields,label)=>({col,fields,label});
+const forms={
+tugas:F('tugas',[['judul','Nama tugas'],['mapel','Mapel'],['deadline','Deadline','date']],'Tambah tugas'),
+proyek:F('proyek',[['nama','Nama proyek / link'],['url','https://…','url',1],['status','Status / catatan','text',1]],'Tambah proyek'),
+uang:F('uang',[['ket','Untuk apa'],['jumlah','Jumlah (Rp)','number'],['tanggal','Tanggal','date']],'Catat pengeluaran'),
+stat:F('stat',[['nama','Nama data, mis. User mwbelajar'],['nilai','Angka','number'],['tanggal','Tanggal','date']],'Catat angka'),
+kata:F('kata',[['en','Kata Inggris'],['arti','Artinya']],'Simpan kata'),
+tonton:F('tonton',[['judul','Judul'],['progres','Episode / progres','text',1]],'Tambah tontonan')};
+const form=k=>`<form data-f="${k}">`+forms[k].fields.map(([n,p,t='text',opt])=>`<input id="${k}-${n}" name="${n}" type="${t}" placeholder="${p}" aria-label="${p}" ${t==='date'&&n==='tanggal'?`value="${today()}"`:''} ${t==='number'?'step="any"':''} ${opt?'':'required'}>`).join('')+`<button class="p">${forms[k].label}</button></form>`;
+const del=(c,r)=>`<button data-del="${c}/${esc(r.id)}" aria-label="Hapus">Hapus</button>`;
+const list=(rows,fn,empty)=>rows.length?`<ul>${rows.map(fn).join('')}</ul>`:`<p class="mute">${empty}</p>`;
+const tugasSorted=()=>[...data.tugas].sort((a,b)=>a.done-b.done||String(a.deadline).localeCompare(String(b.deadline)));
+const tugasLi=r=>`<li class="${r.done?'done':''}"><input type="checkbox" data-toggle="tugas/${esc(r.id)}" ${r.done?'checked':''} aria-label="Selesai"><div><div class="t">${esc(r.judul)}</div><div class="mute">${esc(r.mapel)} · <span class="${!r.done&&r.deadline<today()?'late':''}">${esc(r.deadline)}${!r.done&&r.deadline<today()?' (lewat)':''}</span></div></div>${del('tugas',r)}</li>`;
+const projLi=r=>`<li><div>${/^https:\/\//.test(r.url)?`<a href="${esc(r.url)}" target="_blank" rel="noopener">${esc(r.nama)}</a>`:esc(r.nama)}<div class="mute">${esc(r.status)}</div></div>${del('proyek',r)}</li>`;
+const monthSpend=()=>data.uang.filter(r=>String(r.tanggal).startsWith(today().slice(0,7))).reduce((s,r)=>s+Number(r.jumlah),0);
+const daySpend=d=>data.uang.filter(r=>r.tanggal===d).reduce((s,r)=>s+Number(r.jumlah),0);
+function spendBars(){const d=[...Array(7)].map((_,i)=>{const x=new Date();x.setDate(x.getDate()-6+i);return daySpend(iso(x))}),m=Math.max(...d);
+if(!m)return '<div class="mute">Belum ada catatan 7 hari terakhir.</div>';
+return `<svg viewBox="0 0 140 40" preserveAspectRatio="none" role="img" aria-label="Pengeluaran 7 hari">${d.map((v,i)=>`<rect x="${i*20+3}" y="${40-v/m*38}" width="14" height="${v/m*38}" rx="2" fill="var(--accent)"/>`).join('')}</svg><div class="mute">7 hari terakhir · hari ini ${rp(d[6])}</div>`}
+function chart(rows){if(rows.length<2)return '';const v=rows.map(r=>Number(r.nilai)),lo=Math.min(...v),hi=Math.max(...v),sp=hi-lo||1;
+const pts=v.map((y,i)=>[6+i*288/(v.length-1),72-(y-lo)/sp*64]);
+return `<svg viewBox="0 0 300 80" preserveAspectRatio="none" role="img" aria-label="Grafik"><polyline fill="none" stroke="var(--accent)" stroke-width="2.5" vector-effect="non-scaling-stroke" points="${pts.join(' ')}"/></svg><div class="mute">Terendah ${lo.toLocaleString('id-ID')} · tertinggi ${hi.toLocaleString('id-ID')}</div>`}
+function groups(){const g={};[...data.stat].sort((a,b)=>String(a.tanggal).localeCompare(b.tanggal)).forEach(r=>(g[r.nama]??=[]).push(r));return Object.entries(g)}
+const statCard=([n,rows],full)=>`<section><h2>${ic('chart')}${esc(n)}</h2><div class="big">${Number(rows.at(-1).nilai).toLocaleString('id-ID')}</div>${chart(rows)}${full?list([...rows].reverse().slice(0,5),r=>`<li><div>${esc(r.tanggal)} · ${Number(r.nilai).toLocaleString('id-ID')}</div>${del('stat',r)}</li>`,''):''}</section>`;
+const tontonLi=r=>`<li class="${r.done?'done':''}"><input type="checkbox" data-toggle="tonton/${esc(r.id)}" ${r.done?'checked':''} aria-label="Sudah ditonton"><div><div class="t">${esc(r.judul)}</div><div class="mute">${esc(r.progres)}</div></div>${del('tonton',r)}</li>`;
+function quizBox(){const k=data.kata;if(!k.length)return '<p class="mute">Simpan beberapa kata di tab B. Inggris, lalu latihan di sini.</p>';const w=k[quiz%k.length];
+return `<div class="big">${esc(w.en)}</div><p>${reveal?esc(w.arti):'<span class="mute">Tebak artinya dulu.</span>'}</p><div class="row"><button data-act="reveal">Lihat arti</button><button class="p" data-act="next">Berikutnya</button></div>`}
+function clockBox(){return `<section class="clock"><div id="greet"></div><div id="time"></div><div class="mute" id="date"></div></section>`}
+function tick(){const t=$('#time');if(!t)return;const n=new Date(),p=x=>String(x).padStart(2,'0'),h=n.getHours();
+t.innerHTML=`${p(h)}:${p(n.getMinutes())}<small>${p(n.getSeconds())}</small>`;
+$('#greet').textContent=`Selamat ${h<11?'pagi':h<15?'siang':h<18?'sore':'malam'}, Akhdan`;
+$('#date').textContent=n.toLocaleDateString('id-ID',{weekday:'long',day:'numeric',month:'long',year:'numeric'})}
+function calendar(){const y=month.getFullYear(),m=month.getMonth(),first=(new Date(y,m,1).getDay()+6)%7,len=new Date(y,m+1,0).getDate();
+let c=['Sn','Sl','Rb','Km','Jm','Sb','Mg'].map(x=>`<b>${x}</b>`).join('')+'<span></span>'.repeat(first);
+for(let d=1;d<=len;d++){const k=iso(new Date(y,m,d));c+=`<button data-day="${k}" class="${k===today()?'now':''} ${k===picked?'sel':''} ${data.tugas.some(r=>!r.done&&r.deadline===k)?'has':''}">${d}</button>`}
+const due=data.tugas.filter(r=>r.deadline===picked);
+return `<section><div class="row" style="justify-content:space-between;margin-bottom:8px"><button data-month="-1" aria-label="Bulan sebelumnya">‹</button><b>${month.toLocaleDateString('id-ID',{month:'long',year:'numeric'})}</b><button data-month="1" aria-label="Bulan berikutnya">›</button></div><div class="cal">${c}</div><div style="margin-top:8px">${list(due,tugasLi,'Tidak ada deadline di tanggal yang dipilih.')}</div></section>`}
+function weather(){const w=data.cuaca.find(r=>r.id==='now')||{},city=w.kota||'Jakarta';
+const fc=Array.isArray(w.prakiraan)?w.prakiraan.slice(0,3):[];
+return `<section><h2>${ic('sun')}Cuaca · ${esc(city)}</h2>${w.suhu!=null?`<div class="row">${wx(w.kondisi,'wx')}<div class="temp">${esc(w.suhu)}°</div><div><div>${esc(w.kondisi)}</div><div class="mute">Peluang hujan ${esc(w.hujan)}%</div></div></div><div class="fc">${fc.map(f=>`<div><div class="mute">${esc(f.hari)}</div><div>${wx(f.kondisi)}</div><div>${esc(f.min)}–${esc(f.maks)}°</div><div class="mute">${esc(f.kondisi)}</div></div>`).join('')}</div><div class="mute">Diperbarui ${esc(w.waktu)}${/^https?:\/\//.test(w.url)?` · <a href="${esc(w.url)}" target="_blank" rel="noopener">Open-Meteo</a>`:''}</div>`:'<p class="mute">Memuat cuaca…</p>'}${wErr?`<p class="late">${esc(wErr)}</p>`:''}<form data-w style="margin:10px 0 0"><input id="kota" aria-label="Kota" placeholder="Ganti kota"><button class="p" ${wBusy?'disabled':''}>${wBusy?'Mencari…':'Perbarui'}</button></form></section>`}
+const sky=c=>c===0?'Cerah':c<=2?'Cerah berawan':c===3?'Berawan':c<=48?'Berkabut':c<=57?'Gerimis':c<=67?'Hujan':c<=77?'Salju':c<=82?'Hujan deras':c<=86?'Salju':'Badai petir';
+const getJSON=async u=>{const r=await fetch(u);if(!r.ok)throw 0;return r.json()};
+async function getWeather(city){if(wBusy)return;wBusy=true;wErr='';render();
+try{const g=(await getJSON('https://geocoding-api.open-meteo.com/v1/search?count=1&language=id&name='+encodeURIComponent(city))).results?.[0];
+if(!g)wErr='Kota tidak ditemukan. Cek ejaannya.';
+else{const w=await getJSON(`https://api.open-meteo.com/v1/forecast?latitude=${g.latitude}&longitude=${g.longitude}&current=temperature_2m,weather_code&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=auto&forecast_days=4`),d=w.daily;
+await save('cuaca',{id:'now',kota:g.name,suhu:Math.round(w.current.temperature_2m),kondisi:sky(w.current.weather_code),hujan:d.precipitation_probability_max[0]??0,
+prakiraan:[1,2,3].map(i=>({hari:new Date(d.time[i]+'T00:00').toLocaleDateString('id-ID',{weekday:'short'}),min:Math.round(d.temperature_2m_min[i]),maks:Math.round(d.temperature_2m_max[i]),kondisi:sky(d.weather_code[i])})),
+waktu:new Date().toLocaleString('id-ID',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}),url:'https://open-meteo.com/'})}}
+catch{wErr='Cuaca belum bisa diambil. Cek koneksi internet.'}
+wBusy=false;render()}
+const views={
+hari:()=>`<div class="dash"><div class="col">${clockBox()}${calendar()}</div><div class="col">${weather()}<section><h2>${ic('check')}Tugas terdekat</h2>${list(tugasSorted().filter(r=>!r.done).slice(0,5),tugasLi,'Tidak ada tugas. Tambahkan di tab Sekolah.')}</section><section><h2>${ic('lang')}Latihan kata</h2>${quizBox()}</section></div><div class="col"><section><h2>${ic('wallet')}Pengeluaran bulan ini</h2><div class="big">${rp(monthSpend())}</div>${spendBars()}</section><section><h2>${ic('link')}mwbelajar & proyek</h2>${list(data.proyek,projLi,'Tambahkan link proyek di tab Pusat & monitor.')}</section><section><h2>${ic('play')}Antrean tontonan</h2>${list(data.tonton.filter(r=>!r.done).slice(0,5),tontonLi,'Kosong. Tambahkan di tab Tontonan.')}</section>${groups().slice(0,3).map(g=>statCard(g)).join('')}</div></div>`,
+sekolah:()=>`<section><h2>${ic('book')}Tugas sekolah</h2>${form('tugas')}${list(tugasSorted(),tugasLi,'Belum ada tugas.')}</section>`,
+pusat:()=>`<div class="grid"><section><h2>${ic('link')}mwbelajar & proyek</h2>${form('proyek')}${list(data.proyek,projLi,'Belum ada proyek.')}</section><section><h2>${ic('wallet')}Pengeluaran</h2><div class="big">${rp(monthSpend())}</div><div class="mute" style="margin-bottom:10px">bulan ini</div>${form('uang')}${list([...data.uang].sort((a,b)=>String(b.tanggal).localeCompare(a.tanggal)).slice(0,10),r=>`<li><div>${esc(r.ket)}<div class="mute">${esc(r.tanggal)}</div></div><b>${rp(r.jumlah)}</b>${del('uang',r)}</li>`,'Belum ada catatan.')}</section><section><h2>${ic('chart')}Statistik bebas</h2><p class="mute">Pakai nama yang sama berulang kali supaya jadi grafik.</p>${form('stat')}</section>${groups().map(g=>statCard(g,true)).join('')}</div>`,
+inggris:()=>`<div class="grid"><section><h2>${ic('lang')}Latihan</h2>${quizBox()}</section><section><h2>${ic('book')}Kosakataku</h2>${form('kata')}${list(data.kata,r=>`<li><div><b>${esc(r.en)}</b> · ${esc(r.arti)}</div>${del('kata',r)}</li>`,'Belum ada kata.')}</section></div>`,
+tonton:()=>`<section><h2>${ic('play')}Harus ditonton</h2>${form('tonton')}${list([...data.tonton].sort((a,b)=>a.done-b.done),tontonLi,'Belum ada judul.')}</section>`};
+function render(){
+const keep={};document.querySelectorAll('main input[id]').forEach(i=>keep[i.id]=i.value);const focus=document.activeElement?.id;
+$('#nav').innerHTML=Object.entries(TABS).map(([k,v])=>`<button role="tab" data-tab="${k}" aria-selected="${k===tab}">${ic(ICONS[k])}${v}</button>`).join('');
+$('#main').innerHTML=views[tab]();
+for(const[id,v]of Object.entries(keep)){const e=document.getElementById(id);if(e)e.value=v}
+if(focus)document.getElementById(focus)?.focus();tick()}
+const local=()=>{try{localStorage.setItem('aid',JSON.stringify(data))}catch{}};
+async function save(c,row){const{id,...body}=row;if(db){try{await db.doc(c+'/'+id).set(body)}catch{$('#status').textContent='Gagal menyimpan. Coba lagi.'}}else{const i=data[c].findIndex(r=>r.id===id);i<0?data[c].push(row):data[c][i]=row;local();render()}}
+async function remove(c,id){if(db){try{await db.doc(c+'/'+id).delete()}catch{$('#status').textContent='Gagal menghapus. Coba lagi.'}}else{data[c]=data[c].filter(r=>r.id!==id);local();render()}}
+document.addEventListener('submit',e=>{e.preventDefault();const f=e.target;
+if('w'in f.dataset){getWeather($('#kota').value.trim()||data.cuaca.find(r=>r.id==='now')?.kota||'Jakarta');$('#kota').value='';return}
+const k=f.dataset.f,row=Object.fromEntries(new FormData(f));row.id=Date.now().toString(36)+Math.random().toString(36).slice(2,6);if(k==='tugas'||k==='tonton')row.done=false;f.querySelectorAll('input:not([type=date])').forEach(i=>i.value='');save(forms[k].col,row)});
+document.addEventListener('click',e=>{const b=e.target.closest('button,input[type=checkbox]');if(!b)return;const d=b.dataset;
+if(d.tab){tab=d.tab;render()}
+else if(d.month){month=new Date(month.getFullYear(),month.getMonth()+Number(d.month),1);render()}
+else if(d.day){picked=d.day;render()}
+else if(d.act==='reveal'){reveal=true;render()}
+else if(d.act==='next'){quiz++;reveal=false;render()}
+else if(d.del){if(b.textContent==='Hapus'){b.textContent='Yakin?';return}remove(...d.del.split('/'))}
+else if(d.toggle){const[c,id]=d.toggle.split('/'),r=data[c].find(x=>x.id===id);if(r)save(c,{...r,done:b.checked})}});
+try{const saved=JSON.parse(localStorage.getItem('aid'))||{};COLS.forEach(c=>{if(Array.isArray(saved[c]))data[c]=saved[c]})}catch{}
+$('#status').textContent='Data tersimpan di browser ini';
+render();setInterval(tick,1000);
+const refresh=()=>getWeather(data.cuaca.find(r=>r.id==='now')?.kota||'Jakarta');
+refresh();setInterval(refresh,18e5);
+</script>
+
+</body>
+</html>
